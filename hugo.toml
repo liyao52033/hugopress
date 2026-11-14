@@ -12,6 +12,12 @@ ignoreLogs = ['warning-goldmark-raw-html']
   category = "categories"  
   tag = "tags"
 
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML", "RSS"]
+  term = ["HTML", "RSS"]
+
 [build]
   [build.buildStats]
     enable = true
@@ -235,7 +241,7 @@ ignoreLogs = ['warning-goldmark-raw-html']
       bubble = false
       bubblePosition = 0
       bubbleNum = 200
-      bodyBgImg = ['body/bg.jpg', 'https://cnb.xiaoying.org.cn?random=one', 'https://img.xxdevops.cn/blog/wallpaper/bg14.avif']
+      bodyBgImg = ['body/bg.jpg', 'https://cnb.xiaoying.org.cn?random=one']
       bodyBgImgInterval = 86400
 
     [params.footer]

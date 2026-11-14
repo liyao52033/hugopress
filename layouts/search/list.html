@@ -1,0 +1,155 @@
+{{ define "main" }}
+<div class="container py-5" id="site-search">
+  <h1 class="mb-3">站内搜索</h1>
+  <p class="text-muted mb-4">支持标题、摘要、标签与正文关键词；输入即搜，回车不会跳走。</p>
+
+  <div class="input-group input-group-lg mb-4">
+    <input type="search" id="site-search-input" class="form-control" autocomplete="off"
+           placeholder="输入关键词，比如 vue、nginx、hugo" aria-label="搜索关键词">
+    <button class="btn btn-primary" type="button" id="site-search-btn">搜索</button>
+  </div>
+
+  <div id="site-search-status" class="text-muted mb-3" aria-live="polite"></div>
+  <div id="site-search-results"></div>
+
+  <div id="site-search-empty" class="alert alert-warning d-none" role="alert">
+    没有找到匹配的文章，换个关键词试试。
+  </div>
+</div>
+
+<style>
+  #site-search-result-list { list-style: none; padding-left: 0; }
+  #site-search-result-list li { border-bottom: 1px solid var(--bs-border-color, #e5e7eb); padding: 1rem 0; }
+  #site-search-result-list li:last-child { border-bottom: 0; }
+  .search-result-title { font-size: 1.1rem; font-weight: 600; text-decoration: none; }
+  .search-result-desc { color: #6b7280; margin: 0.35rem 0 0; font-size: 0.925rem; }
+  .search-result-meta { color: #9ca3af; font-size: 0.8rem; margin-top: 0.35rem; }
+  .search-hit { background: rgba(250, 204, 21, .45); padding: 0 2px; border-radius: 2px; }
+  [data-dark-mode] #site-search-result-list li { border-bottom-color: #374151; }
+  [data-dark-mode] .search-result-desc,
+  [data-dark-mode] .search-result-meta { color: #d1d5db; }
+</style>
+
+<script>
+  (function () {
+    var input = document.getElementById('site-search-input');
+    var btn = document.getElementById('site-search-btn');
+    var status = document.getElementById('site-search-status');
+    var results = document.getElementById('site-search-results');
+    var empty = document.getElementById('site-search-empty');
+    if (!input || !results) return;
+
+    var indexData = null;
+    var loading = null;
+
+    function loadIndex() {
+      if (indexData) return Promise.resolve(indexData);
+      if (loading) return loading;
+      loading = fetch('/index.json', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (data) { indexData = Array.isArray(data) ? data : []; return indexData; })
+        .catch(function () { indexData = []; return indexData; });
+      return loading;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function highlight(text, terms) {
+      var safe = escapeHtml(text);
+      terms.forEach(function (t) {
+        if (!t) return;
+        var re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        safe = safe.replace(re, '<mark class="search-hit">$1</mark>');
+      });
+      return safe;
+    }
+
+    function search(query) {
+      var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) return [];
+
+      return indexData.map(function (item) {
+        var title = (item.title || '').toLowerCase();
+        var desc = (item.description || '').toLowerCase();
+        var content = (item.content || '').toLowerCase();
+        var tags = (item.tags || []).join(' ').toLowerCase();
+        var cats = (item.categories || []).join(' ').toLowerCase();
+
+        var score = 0;
+        terms.forEach(function (t) {
+          if (title.indexOf(t) > -1) score += 10;
+          if (tags.indexOf(t) > -1) score += 5;
+          if (cats.indexOf(t) > -1) score += 4;
+          if (desc.indexOf(t) > -1) score += 3;
+          if (content.indexOf(t) > -1) score += 1;
+        });
+        return { item: item, score: score };
+      }).filter(function (r) { return r.score > 0; })
+        .sort(function (a, b) { return b.score - a.score; });
+    }
+
+    function render(query) {
+      var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      var all = search(query);
+      var hits = all.slice(0, 50);
+      results.innerHTML = '';
+      empty.classList.toggle('d-none', all.length > 0);
+      status.textContent = query
+        ? ('「' + query + '」命中 ' + all.length + ' 篇' + (all.length > hits.length ? '（显示前 ' + hits.length + ' 条）' : ''))
+        : '';
+
+      if (!hits.length) return;
+
+      var ul = document.createElement('ul');
+      ul.id = 'site-search-result-list';
+      hits.forEach(function (hit) {
+        var p = hit.item;
+        var li = document.createElement('li');
+        li.innerHTML =
+          '<a class="search-result-title" href="' + escapeHtml(p.url) + '">' + highlight(p.title || '', terms) + '</a>' +
+          (p.description ? '<p class="search-result-desc">' + highlight(p.description, terms) + '</p>' : '') +
+          '<div class="search-result-meta">' + escapeHtml(p.date || '') +
+          (p.tags && p.tags.length ? ' · ' + escapeHtml(p.tags.join(' / ')) : '') + '</div>';
+        ul.appendChild(li);
+      });
+      results.appendChild(ul);
+    }
+
+    var timer = null;
+    function scheduleRender() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var q = input.value.trim();
+        if (q) {
+          var u = new URL(window.location.href);
+          u.searchParams.set('q', q);
+          window.history.replaceState(null, '', u.toString());
+        }
+        loadIndex().then(function () { render(q); });
+      }, 150);
+    }
+
+    input.addEventListener('input', scheduleRender);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        scheduleRender();
+      }
+    });
+    if (btn) btn.addEventListener('click', scheduleRender);
+
+    var initial = new URLSearchParams(window.location.search).get('q') || '';
+    if (initial) {
+      input.value = initial;
+      loadIndex().then(function () { render(initial); });
+    } else {
+      status.textContent = '输入关键词开始搜索';
+      loadIndex();
+    }
+  })();
+</script>
+{{ end }}

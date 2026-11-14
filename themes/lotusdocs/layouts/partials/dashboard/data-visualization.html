@@ -147,22 +147,47 @@
      * matchMedia 不会直接读取元素的实时布局，因此不会导致回流。
      * @returns {boolean} 是否为PC端
      */
-    if (window.matchMedia("(min-width: 769px)").matches) {
-        // 动态创建script标签加载echarts库
-        const script = document.createElement('script');
-        script.src = '{{ $echartsJs.RelPermalink }}';
-        script.defer = true;
-        {{ if hugo.IsProduction }}
-        script.integrity = '{{ $echartsJs.Data.Integrity }}';
-        script.crossOrigin = 'anonymous';
-        {{ end }}
+    (function () {
+    if (!window.matchMedia("(min-width: 769px)").matches) return;
 
-        // echarts库加载完成后初始化图表
-        script.onload = function () {
-            initChart();
-        };
+    const chartDomEarly = document.getElementById('trendChart');
+    if (!chartDomEarly) return;
 
-        document.head.appendChild(script);
+        let echartsRequested = false;
+
+        // 按需加载：趋势图进入视口后才拉 echarts（174KB），避免首屏白扛
+        function loadEcharts() {
+            if (echartsRequested) return;
+            echartsRequested = true;
+
+            const script = document.createElement('script');
+            script.src = '{{ $echartsJs.RelPermalink }}';
+            script.defer = true;
+            {{ if hugo.IsProduction }}
+            script.integrity = '{{ $echartsJs.Data.Integrity }}';
+            script.crossOrigin = 'anonymous';
+            {{ end }}
+
+            script.onload = function () {
+                initChart();
+            };
+
+            document.head.appendChild(script);
+        }
+
+        if ('IntersectionObserver' in window) {
+            const chartObserver = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        obs.unobserve(entry.target);
+                        loadEcharts();
+                    }
+                });
+            }, { rootMargin: '200px 0px' });
+            chartObserver.observe(chartDomEarly);
+        } else {
+            window.addEventListener('load', loadEcharts, { once: true });
+        }
 
         // 初始化图表
         function initChart() {
@@ -433,5 +458,5 @@
             myChart.resize();
         });
     }
-    }
+    })();
 </script>

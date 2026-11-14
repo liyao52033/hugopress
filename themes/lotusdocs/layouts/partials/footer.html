@@ -36,6 +36,26 @@
         text-decoration: underline;
     }
 
+    .site-footer .footer-nav {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+
+    .site-footer .footer-nav a {
+        color: #ffd700;
+        text-decoration: none;
+        opacity: 0.95;
+    }
+
+    .site-footer .footer-nav a:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+
     .site-footer .theme {
         margin-left: 1.5rem;
         opacity: 0.95;
@@ -187,6 +207,13 @@
         <span class="theme">
             Theme by <a href='https://gohugo.io/' target='_blank' rel='noopener noreferrer'>Hugo</a> with <a href='https://lotusdocs.dev/docs/quickstart/' target='_blank' rel='noopener noreferrer'>Lotus Docs</a>
         </span>
+        <nav class="footer-nav" aria-label="站点导航">
+            <a href='{{ "/search/" | relURL }}'>搜索</a>
+            <a href='{{ "/tags/" | relURL }}'>标签</a>
+            <a href='{{ "/archives/" | relURL }}'>归档</a>
+            <a href='{{ "/friend/" | relURL }}'>友链</a>
+            <a href='{{ "/about/" | relURL }}'>关于</a>
+        </nav>
         
     </div>
     

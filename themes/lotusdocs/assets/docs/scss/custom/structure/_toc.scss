@@ -52,6 +52,11 @@
         white-space: normal;
     }
 
+    /* 折叠态整块隐藏，展开才显示锚点，避免文字浮在首页插画上 */
+    .dropdown-menu:not(.show) {
+        display: none;
+    }
+
     .dropdown-menu {
         transform: translateY(-16.5px) !important;
         background: var(--toc-mobile-menu-bg-color);

@@ -21,6 +21,18 @@
         <!-- End Logo container-->
        
         <div class="d-flex align-items-center">
+            <button type="button" class="btn btn-icon btn-default theme-toggle-btn me-2" data-theme-toggle
+                aria-label="切换深色模式" aria-pressed="false" title="切换深色模式">
+                <svg class="icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+                </svg>
+                <svg class="icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+                </svg>
+            </button>
 
             {{ partial "navigation-menu.html" . }}
           
@@ -48,6 +60,42 @@
 </header>
 
 <style>
+    .theme-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: rgba(255, 255, 255, 0.65);
+        color: #334155;
+        line-height: 1;
+    }
+
+    .theme-toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .theme-toggle-btn .icon-dark {
+        display: none;
+    }
+
+    [data-dark-mode] .theme-toggle-btn {
+        background: rgba(15, 23, 42, 0.6);
+        border-color: rgba(148, 163, 184, 0.35);
+        color: #e2e8f0;
+    }
+
+    [data-dark-mode] .theme-toggle-btn .icon-light {
+        display: none;
+    }
+
+    [data-dark-mode] .theme-toggle-btn .icon-dark {
+        display: block;
+    }
+
     @media screen and (max-width: 768px) {
         #docsearch {
             position: fixed;

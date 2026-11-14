@@ -1,12 +1,11 @@
 {{ define "main" }}
-
+{{/* 标签总览页（/tags/）：只渲染标签墙，避免与「某标签下的文章」重复出现两个 h1 */}}
+{{ $tags := .Site.Taxonomies.tags }}
 <div class="container py-4">
-  <a href="/tags/">
-     <h1 class="mb-4">所有标签</h1>
-  </a>
+  <h1 class="mb-4">所有标签 · 共 {{ len $tags }} 个</h1>
   <div class="row g-3">
-    {{ range $name, $taxonomy := .Site.Taxonomies.tags }}
-      <div class="col-md-3">
+    {{ range $name, $taxonomy := $tags }}
+      <div class="col-6 col-md-4 col-lg-3">
         <a href='{{ "/tags/" | relURL }}{{ $name | urlize }}' class="text-decoration-none">
           <div class="card h-100 shadow-sm">
             <div class="card-body d-flex justify-content-between align-items-center">
@@ -16,58 +15,9 @@
           </div>
         </a>
       </div>
+    {{ else }}
+      <div class="col-12"><div class="alert alert-warning">还没有任何标签。</div></div>
     {{ end }}
   </div>
 </div>
-
-{{ $pages := .Pages }}
-{{ if eq .Kind "taxonomy" }}
-  {{/* 标签首页，显示所有 type 为 docs 的文章 */}}
-  {{ $pages = where .Site.RegularPages "Type" "docs" }}
-{{ end }}
-
-<div class="container py-4">
-  <h1>
-    {{ if eq .Kind "taxonomy" }}
-      所有文章 ({{ len $pages }} 篇)
-    {{ else }}
-      {{ .Title }} 标签下的文章
-    {{ end }}
-  </h1>
-</div>
-
-<div class="container py-4">
-  {{ if $pages }}
-    <div class="row g-4">
-      {{ range $pages }}
-        <div class="col-md-4">
-          <div class="card h-100 shadow-sm">
-            <div class="card-body">
-              <h5 class="card-title">
-                <a href="{{ .Permalink }}" class="text-decoration-none">{{ .Title }}</a>
-              </h5>
-              <p class="card-text text-muted">
-                {{ if .Description }}
-                  {{ .Description }}
-                {{ else }}
-                  暂无摘要
-                {{ end }}
-              </p>
-            </div>
-            <div class="card-footer d-flex justify-content-between align-items-center">
-              <small class="text-muted">发表于 {{ .Date.Format "2006-01-02" }}</small>
-              {{ $wordCount := len (.Content | plainify) }}
-              {{ $readingSpeed := .Site.Params.reading_speed | default 300 }}
-              {{ $readingTime := math.Ceil (div (float $wordCount) $readingSpeed) }}
-              <small class="text-muted">⏱️ {{ $readingTime }} 分钟阅读</small>
-            </div>
-          </div>
-        </div>
-      {{ end }}
-    </div>
-  {{ else }}
-    <div class="alert alert-warning">该标签下暂无文章。</div>
-  {{ end }}
-</div>
-
 {{ end }}
