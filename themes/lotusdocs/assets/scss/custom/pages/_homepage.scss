@@ -1794,8 +1794,7 @@
     color: var(--dashboard-text);
 }
 
-[data-dark-mode] .dashboard-header,
-[data-dark-mode] .tk-widget-card {
+[data-dark-mode] .dashboard-header {
     background: var(--dashboard-card-bg);
     border-color: var(--dashboard-border);
 }
