@@ -63,9 +63,27 @@
       margin-right: 10px;
     }
 
-    .login-header h2 {
-      margin: 0;
+    .login-header {
       font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .login-header span {
+      line-height: 1.4;
+    }
+
+    .login-back {
+      display: block;
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #3b60ff;
+      text-decoration: none;
+    }
+
+    .login-back:hover {
+      text-decoration: underline;
     }
 
     /* 提示信息 + 日期 */
@@ -195,10 +213,10 @@
     <div class="login-left"></div>
     <div class="login-right">
       <!-- 标题栏（图标 + 文字） -->
-      <div class="login-header">
-        <img src="/assets/teek.png" alt="系统图标">
-        <h2>欢迎登录</h2>
-      </div>
+      <h1 class="login-header">
+        <img src="/assets/teek.png" alt="{{ .Site.Title }} 图标">
+        <span>欢迎登录</span>
+      </h1>
       <!-- 提示信息 -->
       <div class="info" id="message">您当前访问的是私密文章，请输入用户名和密码</div>
       <!-- 日期显示 -->
@@ -225,6 +243,7 @@
           <span class="loading" id="loading" style="display: none;"></span>
         </button>
       </form>
+      <a class="login-back" href="{{ "/" | relURL }}">← 返回首页</a>
     </div>
   </div>
 

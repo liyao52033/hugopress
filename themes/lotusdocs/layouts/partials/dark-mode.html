@@ -1,0 +1,38 @@
+{{/* 全局深色模式：初始化 + 切换按钮绑定（非文档页面也会加载） */}}
+<script>
+    (function () {
+        try {
+            var stored = localStorage.getItem('theme');
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (stored === null && prefersDark)) {
+                document.documentElement.setAttribute('data-dark-mode', '');
+                if (stored === null) localStorage.setItem('theme', 'dark');
+            }
+        } catch (e) { }
+    })();
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var toggles = document.querySelectorAll('[data-theme-toggle]');
+        if (!toggles.length) return;
+
+        function refresh() {
+            var isDark = document.documentElement.hasAttribute('data-dark-mode');
+            toggles.forEach(function (btn) {
+                btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                btn.setAttribute('title', isDark ? '切换到亮色模式' : '切换到深色模式');
+            });
+        }
+
+        toggles.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.documentElement.toggleAttribute('data-dark-mode');
+                try {
+                    localStorage.setItem('theme', document.documentElement.hasAttribute('data-dark-mode') ? 'dark' : 'light');
+                } catch (e) { }
+                refresh();
+            });
+        });
+
+        refresh();
+    });
+</script>

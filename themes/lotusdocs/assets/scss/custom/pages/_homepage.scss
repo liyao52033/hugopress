@@ -178,6 +178,82 @@
     color: var(--dashboard-text);
 }
 
+/* 快捷搜索下拉：全站检索结果 */
+.search-box {
+    position: relative;
+}
+
+.quick-search-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--dashboard-card-bg);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
+    padding: 0.5rem;
+    max-height: 24rem;
+    overflow-y: auto;
+}
+
+.quick-search-dropdown[hidden] {
+    display: none;
+}
+
+.quick-search-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.quick-search-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--dashboard-text);
+    font-size: 0.875rem;
+}
+
+.quick-search-item:hover,
+.quick-search-item:focus {
+    background: var(--dashboard-hover);
+    color: var(--dashboard-text);
+}
+
+.quick-search-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.quick-search-date {
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--dashboard-text-muted);
+    opacity: 0.8;
+}
+
+.quick-search-empty {
+    padding: 0.75rem 0.65rem;
+    font-size: 0.875rem;
+    color: var(--dashboard-text-muted);
+}
+
+.quick-search-more {
+    display: block;
+    margin-top: 0.25rem;
+    padding: 0.5rem 0.65rem;
+    border-top: 1px dashed var(--dashboard-border);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    color: var(--dashboard-primary);
+}
+
 .filter-buttons {
     display: flex;
     gap: 0.5rem;
@@ -1676,4 +1752,95 @@
             }
         }
     }
+}
+
+/* 深色模式下的 dashboard 配色 */
+[data-dark-mode] {
+    --dashboard-primary: #22D3EE;
+    --dashboard-secondary: #0E7490;
+    --dashboard-cta: #4ADE80;
+    --dashboard-bg: #0f172a;
+    --dashboard-text: #e2e8f0;
+    --dashboard-text-muted: #cbd5e1;
+    --dashboard-card-bg: #111c30;
+    --dashboard-border: #2b3a52;
+    --dashboard-hover: #1e293b;
+}
+
+/* 首页/非文档页也走 bootstrap 变量，深色模式才不会只换卡片不换背景 */
+[data-dark-mode] {
+    --bs-body-bg: #0b1220;
+    --bs-body-color: #e2e8f0;
+    /* landing 模板里的标题/正文直接吃这几个变量，不补就会深底黑字 */
+    --body-color: #e2e8f0;
+    --heading-1-color: #f8fafc;
+    --heading-2-color: #e2e8f0;
+    --link-color: #7dd3fc;
+    --link-hover-color: #bae6fd;
+    --border-color: #2b3a52;
+    /* bootstrap 卡片/表单也吃这组变量 */
+    --bs-card-bg: #111c30;
+    --bs-card-cap-bg: #0f1b2d;
+    --bs-border-color: #2b3a52;
+    --bs-body-color-rgb: 226, 232, 240;
+}
+
+[data-dark-mode] body {
+    background-color: #0b1220;
+    color: #e2e8f0;
+}
+
+[data-dark-mode] .dashboard-container {
+    color: var(--dashboard-text);
+}
+
+[data-dark-mode] .dashboard-header,
+[data-dark-mode] .tk-widget-card {
+    background: var(--dashboard-card-bg);
+    border-color: var(--dashboard-border);
+}
+
+/* landing 模板（标签/分类/搜索/归档）里的 bootstrap 卡片与表单，深色下统一换肤 */
+[data-dark-mode] .card {
+    background-color: var(--dashboard-card-bg);
+    border-color: var(--dashboard-border);
+    color: var(--dashboard-text);
+}
+
+[data-dark-mode] .card-body,
+[data-dark-mode] .card-footer {
+    background-color: transparent;
+    border-color: var(--dashboard-border);
+    color: var(--dashboard-text);
+}
+
+[data-dark-mode] .card-title a,
+[data-dark-mode] .card a {
+    color: var(--dashboard-text);
+}
+
+[data-dark-mode] .card .text-muted {
+    color: var(--dashboard-text-muted) !important;
+}
+
+[data-dark-mode] .form-control {
+    background-color: var(--dashboard-card-bg);
+    border-color: var(--dashboard-border);
+    color: var(--dashboard-text);
+}
+
+[data-dark-mode] .form-control::placeholder {
+    color: var(--dashboard-text-muted);
+    opacity: 0.8;
+}
+
+[data-dark-mode] .breadcrumb-item,
+[data-dark-mode] .breadcrumb-item.active {
+    color: var(--dashboard-text-muted);
+}
+
+[data-dark-mode] .alert-warning {
+    background-color: #3a2a10;
+    border-color: #6b4a15;
+    color: #fcd9a0;
 }

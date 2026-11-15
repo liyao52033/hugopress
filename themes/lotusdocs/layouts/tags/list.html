@@ -1,42 +1,18 @@
 {{ define "main" }}
-
-<div class="container py-4">
-  <a href="/tags/">
-     <h1 class="mb-4">所有标签</h1>
-  </a>
-  <div class="row g-3">
-    {{ range $name, $taxonomy := .Site.Taxonomies.tags }}
-      <div class="col-md-3">
-        <a href='{{ "/tags/" | relURL }}{{ $name | urlize }}' class="text-decoration-none">
-          <div class="card h-100 shadow-sm">
-            <div class="card-body d-flex justify-content-between align-items-center">
-              <span class="fw-bold">{{ $name }}</span>
-              <span class="badge rounded-pill" style="background-color: #0066ff; color: white;">{{ .Count }}篇</span>
-            </div>
-          </div>
-        </a>
-      </div>
-    {{ end }}
-  </div>
-</div>
-
+{{/* 单个标签页（/tags/xxx/）：只展示该标签下的文章，不再重复渲染整张标签墙 */}}
 {{ $pages := .Pages }}
-{{ if eq .Kind "taxonomy" }}
-  {{/* 标签首页，显示所有 type 为 docs 的文章 */}}
-  {{ $pages = where .Site.RegularPages "Type" "docs" }}
-{{ end }}
+{{ $tagName := .Title }}
 
 <div class="container py-4">
-  <h1>
-    {{ if eq .Kind "taxonomy" }}
-      所有文章 ({{ len $pages }} 篇)
-    {{ else }}
-      {{ .Title }} 标签下的文章
-    {{ end }}
-  </h1>
-</div>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+      <li class="breadcrumb-item"><a href="{{ "/tags/" | relURL }}">所有标签</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ $tagName }}</li>
+    </ol>
+  </nav>
+  <h1 class="mb-1">{{ $tagName }} 标签下的文章</h1>
+  <p class="text-muted mb-4">共 {{ len $pages }} 篇</p>
 
-<div class="container py-4">
   {{ if $pages }}
     <div class="row g-4">
       {{ range $pages }}
@@ -44,14 +20,10 @@
           <div class="card h-100 shadow-sm">
             <div class="card-body">
               <h5 class="card-title">
-                <a href="{{ .Permalink }}" class="text-decoration-none">{{ .Title }}</a>
+                <a href="{{ .RelPermalink }}" class="text-decoration-none">{{ .Title }}</a>
               </h5>
               <p class="card-text text-muted">
-                {{ if .Description }}
-                  {{ .Description }}
-                {{ else }}
-                  暂无摘要
-                {{ end }}
+                {{ if .Description }}{{ .Description }}{{ else }}暂无摘要{{ end }}
               </p>
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center">
@@ -69,5 +41,4 @@
     <div class="alert alert-warning">该标签下暂无文章。</div>
   {{ end }}
 </div>
-
 {{ end }}

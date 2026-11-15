@@ -1,6 +1,8 @@
 {{/* 自定义图片渲染短代码：render-image.html */}}
 {{ $dest := .Destination }}
+{{/* 正文图片 alt 兜底：作者没写 alt 时用页面标题，别让 alt 全空 */}}
 {{ $text := .PlainText }}
+{{ if not $text }}{{ $text = .Page.Title }}{{ end }}
 {{ $url := urls.Parse $dest }}
 
 {{/* 判断是否远程图片 */}}

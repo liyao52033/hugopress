@@ -57,39 +57,149 @@
         const searchInput = document.getElementById('quick-search');
         if (!searchInput) return;
 
-        searchInput.addEventListener('input', function (e) {
-            const query = e.target.value.toLowerCase().trim();
-            const articleCards = document.querySelectorAll('.article-card, .list-item, .featured-card');
+        const searchBox = searchInput.closest('.search-box') || searchInput.parentElement;
+        let dropdown = null;
+        let indexData = null;
+        let indexLoading = null;
+        let debounceTimer = null;
 
+        // 全站索引，只在首次搜索时拉取
+        function loadIndex() {
+            if (indexData) return Promise.resolve(indexData);
+            if (indexLoading) return indexLoading;
+            indexLoading = fetch('/index.json', { credentials: 'same-origin' })
+                .then(res => (res.ok ? res.json() : []))
+                .then(data => {
+                    indexData = Array.isArray(data) ? data : [];
+                    return indexData;
+                })
+                .catch(() => {
+                    indexData = [];
+                    return indexData;
+                });
+            return indexLoading;
+        }
+
+        function ensureDropdown() {
+            if (dropdown || !searchBox) return dropdown;
+            dropdown = document.createElement('div');
+            dropdown.className = 'quick-search-dropdown';
+            dropdown.setAttribute('role', 'listbox');
+            dropdown.hidden = true;
+            searchBox.appendChild(dropdown);
+            return dropdown;
+        }
+
+        function hideDropdown() {
+            if (dropdown) dropdown.hidden = true;
+        }
+
+        function escapeHtml(text) {
+            return String(text == null ? '' : text).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // 卡片级过滤：只作用于当前可见面板，保证即输即有的手感
+        function filterCards(query) {
+            const articleCards = document.querySelectorAll('.article-card, .list-item, .featured-card');
             articleCards.forEach(card => {
                 const title = card.querySelector('.article-title, .list-title, .featured-title');
                 const excerpt = card.querySelector('.article-excerpt, .featured-excerpt');
-
                 let match = false;
 
-                if (title) {
-                    const titleText = title.textContent.toLowerCase();
-                    if (titleText.includes(query)) {
-                        match = true;
-                    }
-                }
+                if (title && title.textContent.toLowerCase().includes(query)) match = true;
+                if (!match && excerpt && excerpt.textContent.toLowerCase().includes(query)) match = true;
 
-                if (excerpt && !match) {
-                    const excerptText = excerpt.textContent.toLowerCase();
-                    if (excerptText.includes(query)) {
-                        match = true;
-                    }
-                }
-
-                if (query === '') {
-                    card.style.display = '';
-                } else {
-                    card.style.display = match ? '' : 'none';
-                }
+                card.style.display = (query === '' || match) ? '' : 'none';
             });
+        }
+
+        // 全站检索：命中标题/摘要/标签/正文，按权重排序
+        function searchAll(query) {
+            const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+            if (!terms.length) return [];
+
+            return indexData.map(item => {
+                const title = (item.title || '').toLowerCase();
+                const desc = (item.description || '').toLowerCase();
+                const content = (item.content || '').toLowerCase();
+                const tags = (item.tags || []).join(' ').toLowerCase();
+                const cats = (item.categories || []).join(' ').toLowerCase();
+
+                let score = 0;
+                terms.forEach(t => {
+                    if (title.includes(t)) score += 10;
+                    if (tags.includes(t)) score += 5;
+                    if (cats.includes(t)) score += 4;
+                    if (desc.includes(t)) score += 3;
+                    if (content.includes(t)) score += 1;
+                });
+                return { item, score };
+            }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+        }
+
+        function renderDropdown(query, hits) {
+            const box = ensureDropdown();
+            if (!box) return;
+
+            if (!query) {
+                hideDropdown();
+                return;
+            }
+
+            box.innerHTML = '';
+            box.hidden = false;
+
+            if (!hits.length) {
+                box.innerHTML = '<div class="quick-search-empty">站内没有匹配「' + escapeHtml(query) + '」的文章，换个关键词试试</div>';
+                return;
+            }
+
+            const list = document.createElement('div');
+            list.className = 'quick-search-list';
+            hits.slice(0, 8).forEach(({ item }) => {
+                const a = document.createElement('a');
+                a.className = 'quick-search-item';
+                a.href = item.url;
+                a.innerHTML = '<span class="quick-search-title">' + escapeHtml(item.title) + '</span>' +
+                    (item.date ? '<span class="quick-search-date">' + escapeHtml(item.date) + '</span>' : '');
+                list.appendChild(a);
+            });
+            box.appendChild(list);
+
+            const more = document.createElement('a');
+            more.className = 'quick-search-more';
+            more.href = '/search/?q=' + encodeURIComponent(query);
+            more.textContent = '查看全部 ' + hits.length + ' 条结果 →';
+            box.appendChild(more);
+        }
+
+        searchInput.addEventListener('input', function (e) {
+            const query = e.target.value.toLowerCase().trim();
+            filterCards(query);
+
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                if (!query) {
+                    hideDropdown();
+                    return;
+                }
+                loadIndex().then(() => renderDropdown(query, searchAll(query)));
+            }, 200);
         });
 
-        searchInput.addEventListener('keypress', function (e) {
+        searchInput.addEventListener('focus', function () {
+            const query = this.value.trim();
+            if (query && dropdown && dropdown.innerHTML) dropdown.hidden = false;
+        });
+
+        document.addEventListener('click', function (e) {
+            if (searchBox && !searchBox.contains(e.target)) hideDropdown();
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') hideDropdown();
             if (e.key === 'Enter') {
                 const query = this.value.trim();
                 if (query) {

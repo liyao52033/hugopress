@@ -1,6 +1,13 @@
 <head>
     <meta charset="utf-8" />
-    <title>{{- .Site.Title }}</title>
+    {{- partialCached "dark-mode.html" . -}}
+    <title>
+        {{- if .IsHome -}}
+            {{ .Site.Title }}
+        {{- else -}}
+            {{ .Title }}{{ with .Site.Params.docs.Title }} | {{ . }}{{ end }}
+        {{- end -}}
+    </title>
     {{- if not hugo.IsProduction }}
     <meta name="robots" content="noindex">
     {{- end }}
@@ -84,7 +91,7 @@
     {{ if hugo.IsProduction }}integrity="{{ $Js.Data.Integrity }}" {{ end -}}
     crossorigin
     >
-    <script src="{{ $Js.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $Js.Data.Integrity }}" {{ end }} defer></script>
+    <script src="{{ $Js.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $Js.Data.Integrity }}" {{ end }} crossorigin defer></script>
 
 
     <!-- Image Compare Viewer -->

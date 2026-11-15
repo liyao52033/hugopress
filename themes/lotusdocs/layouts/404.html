@@ -4,8 +4,41 @@
       
       <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>下雪花404页面</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex">
+        <title>页面没找到（404） | {{ .Site.Title }}</title>
+        <script>
+          // 与全站一致：先在 <head> 里定色，避免 404 页白闪
+          (function () {
+            try {
+              var stored = localStorage.getItem('theme');
+              var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+              if (stored === 'dark' || (stored === null && prefersDark)) {
+                document.documentElement.setAttribute('data-dark-mode', '');
+              }
+            } catch (e) { }
+          })();
+        </script>
         <style>
+          html[data-dark-mode] body {
+            color: #cbd5e1;
+          }
+          html[data-dark-mode] .content404 {
+            background-color: #0b1220;
+            background-image: linear-gradient(to bottom, #101a2e 0%, #0b1220 80%);
+          }
+          html[data-dark-mode] .ground {
+            background: #111c30;
+            box-shadow: 0 0 10px 10px #111c30;
+          }
+          html[data-dark-mode] .ground:before,
+          html[data-dark-mode] .ground:after {
+            box-shadow: none;
+          }
+          html[data-dark-mode] .mound:before {
+            background-color: #0f1728;
+            background-image: linear-gradient(to bottom, #182238, #111c30 60px);
+          }
           html,
           body {
             height: 100%;
@@ -210,8 +243,13 @@
           <canvas class="snow" id="snow" width="1349" height="400"></canvas>
           <div class="main-text">
             <h1>404 天啊。<br>页面失踪了。</h1>
-            <div class="main-text-a"><a href="/">
-                < 返回首页</a>
+            <p class="main-text-a">地址可能拼错了，或者这篇内容已经搬走。</p>
+            <div class="main-text-a">
+              <a href="/">&lt; 返回首页</a>
+              <span> · </span>
+              <a href="/search/">搜索文章</a>
+              <span> · </span>
+              <a href="/archives/">文章归档</a>
             </div>
           </div>
           <div class="ground">

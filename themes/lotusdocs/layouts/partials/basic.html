@@ -68,4 +68,4 @@
 >
 
 {{/* 使用 defer 确保 DOM 解析完成后再执行，不阻塞渲染 */}}
-<script src="{{ $basicJs.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $basicJs.Data.Integrity }}" {{ end -}} defer></script>
+<script src="{{ $basicJs.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $basicJs.Data.Integrity }}" {{ end -}} crossorigin defer></script>

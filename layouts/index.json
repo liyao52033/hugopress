@@ -1,0 +1,19 @@
+{{- /*
+  全站搜索索引：/index.json
+  供首页快捷搜索与 /search/ 页面使用，避免前端只搜到已渲染的卡片。
+*/ -}}
+{{- $pages := where .Site.RegularPages "Params.private" "ne" true -}}
+[
+{{- range $i, $p := $pages -}}
+{{- if $i }},{{ end -}}
+{
+  "title": {{ $p.Title | jsonify }},
+  "url": {{ $p.RelPermalink | jsonify }},
+  "description": {{ ($p.Description | default "") | jsonify }},
+  "content": {{ ($p.Plain | default "" | truncate 400 "") | jsonify }},
+  "date": {{ ($p.Date.Format "2006-01-02") | jsonify }},
+  "categories": {{ ($p.Params.categories | default slice) | jsonify }},
+  "tags": {{ ($p.Params.tags | default slice) | jsonify }}
+}
+{{- end -}}
+]

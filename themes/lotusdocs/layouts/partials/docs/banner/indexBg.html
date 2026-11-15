@@ -24,7 +24,7 @@
         srcset="{{ $dest }}?w=400 400w," 
         sizes="100vw" alt="logo" style="width: 200px;" fetchpriority="high">
     {{ end }}
-    <h2 id="main-title">{{.Site.Title}}</h2> 
+    <h1 id="main-title">{{.Site.Title}}</h1>
     <p class="description"><span>{{.Site.Params.indexImg.desc}}</span><span class="typed"></span></p> 
   </header> 
 </div>
@@ -191,8 +191,15 @@
 
   
   @media screen and (max-width: 768px) {
+    /* 移动端保留副标题：此前被 display:none 干掉，打字机动画等于白跑 */
     .description {
-      display: none;
+      display: inline-block;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      min-width: 0;
+      max-width: 92vw;
+      white-space: normal;
+      line-height: 1.45;
     }
 
     .dropdown-item1 {
