@@ -1,13 +1,15 @@
-<div class="blogger-card"{{ with .Site.Params.blogger.backgroundImage }} style="background-image: url('{{ . }}');"{{ end }}>
+<div class="blogger-card"{{ with .Site.Params.blogger.backgroundImage }} data-bg="{{ . }}"{{ end }}>
     <div class="avatar-wrapper {{ .Site.Params.blogger.shape }}">
       {{ if eq .Site.Params.blogger.shape "circle-rotate" }}
-        <div class="avatar-circle-bg" style="background-image: url('{{ .Site.Params.blogger.circleBgImg }}')"></div>
+        <div class="avatar-circle-bg" data-bg="{{ .Site.Params.blogger.circleBgImg }}"></div>
       {{ end }}
       {{ $avatar := .Site.Params.blogger.avatar }}
-      {{/* 博主头像优化：缩放到 240x240 (2x 显示为 120x120) */}}
+      {{/* 博主头像优化：缩放到 240x240 (2x 显示为 120x120)，并延迟到接近视口才下载 */}}
       <img src="{{ $avatar }}"
            alt="头像"
            class="blogger-avatar"
+           loading="lazy"
+           decoding="async"
            width="120"
            height="120">
       {{ with .Site.Params.blogger.status }}
@@ -15,7 +17,7 @@
       {{ end }}
     </div>
   
-    <h3 class="blogger-name">{{ .Site.Params.blogger.name }}</h3>
+    <h2 class="blogger-name">{{ .Site.Params.blogger.name }}</h2>
   
     {{ if .Site.Params.blogger.social }}
         <div class="blogger-social-icons">

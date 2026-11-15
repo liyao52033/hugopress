@@ -508,7 +508,11 @@
       }
     }
     
-    descElement.style.fontSize = config.descFontSize;
+    // 桌面端才用配置的字号；移动端交给 CSS 媒体查询（0.9rem），
+    // 否则内联 1.4rem 会覆盖移动端样式，触发换行抖动（CLS）
+    if (window.matchMedia("(min-width: 769px)").matches) {
+      descElement.style.fontSize = config.descFontSize;
+    }
     
     // 创建光标元素
     const span = document.createElement("span");

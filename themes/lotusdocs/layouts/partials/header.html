@@ -3,7 +3,7 @@
     <div class="container d-flex justify-content-between align-items-center">
         <!-- Logo container-->
         <div class="d-flex justify-content-center align-items-center">
-            <a class="logo" aria-label="Home" href='{{ relLangURL "" }}'>
+            <a class="logo" href='{{ relLangURL "" }}'>
                 {{ with resources.Get "images/logo.svg" }}
                     {{ .Content | safeHTML }}
                 {{ end }}

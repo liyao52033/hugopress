@@ -7,6 +7,7 @@
         initRuntimeUpdate();
         initSmartRecommend();
         initLazyLoading();
+        initLazyBackgrounds();
         initSkeletonLoading();
         initLoadMore();
         initCardClick();
@@ -401,6 +402,36 @@
         }
     }
 
+    // 侧边栏卡片的 CSS 背景图（博主卡背景、圆形底图）无法用 loading="lazy"，
+    // 用 data-bg + IntersectionObserver 延迟到接近视口才真正请求
+    function initLazyBackgrounds() {
+        const nodes = document.querySelectorAll('[data-bg]');
+        if (!nodes.length) return;
+
+        function apply(el) {
+            const bg = el.getAttribute('data-bg');
+            if (!bg) return;
+            el.style.backgroundImage = "url('" + bg + "')";
+            el.removeAttribute('data-bg');
+        }
+
+        if (!('IntersectionObserver' in window)) {
+            nodes.forEach(apply);
+            return;
+        }
+
+        const bgObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    apply(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '200px 0px' });
+
+        nodes.forEach(el => bgObserver.observe(el));
+    }
+
     function initSkeletonLoading() {
         const skeletonWrapper = document.getElementById('skeleton-latest');
         const articleGrid = document.getElementById('article-grid-latest');
@@ -425,6 +456,94 @@
         }
     }
 
+    function escapeHtmlText(text) {
+        return String(text == null ? '' : text).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    // 读取模板输出的剩余文章数据（首屏 12 张之外的卡片）
+    function readArticleData() {
+        const node = document.getElementById('article-data');
+        if (!node) return [];
+        try {
+            return JSON.parse(node.textContent || '[]');
+        } catch (e) {
+            console.warn('Failed to parse article-data:', e);
+            return [];
+        }
+    }
+
+    // 按需生成一张卡片，结构与 partials/dashboard/article-card.html 保持一致
+    function buildArticleCard(item) {
+        const card = document.createElement('div');
+        card.className = 'article-card';
+        card.setAttribute('data-url', item.url || '');
+
+        const cover = document.createElement('div');
+        cover.className = 'article-cover';
+        if (item.cover) {
+            const img = document.createElement('img');
+            img.setAttribute('data-src', item.cover);
+            img.setAttribute('srcset', item.cover + ' 320w, ' + item.cover + ' 640w, ' + item.cover + ' 960w');
+            img.setAttribute('sizes', '(max-width: 320px) 320px, (max-width: 640px) 640px, 960px');
+            img.alt = item.title || '';
+            img.className = 'cover-image';
+            img.loading = 'lazy';
+            img.width = 640;
+            img.height = 360;
+            cover.appendChild(img);
+        } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'cover-placeholder';
+            placeholder.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 1024 1024" class="placeholder-icon"><path d="M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656zM304 280a56 56 0 1 1 112 0 56 56 0 0 1 1-112 0zm376 280H304c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h376c4.4 0 8 3.6 8 8v48c0 4.4-3.6 8-8 8zm-200 144H304c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h176c4.4 0 8 3.6 8 8v48c0 4.4-3.6 8-8 8z"/></svg>';
+            cover.appendChild(placeholder);
+        }
+        card.appendChild(cover);
+
+        const header = document.createElement('div');
+        header.className = 'article-header';
+        let headerHtml = '';
+        if (item.fix) {
+            headerHtml += '<span class="article-badge badge-featured">置顶</span>';
+        }
+        if (item.category) {
+            headerHtml += '<span class="article-badge badge-category">' + escapeHtmlText(item.category) + '</span>';
+        }
+        header.innerHTML = headerHtml;
+        card.appendChild(header);
+
+        const title = document.createElement('h3');
+        title.className = 'article-title';
+        const link = document.createElement('a');
+        link.href = item.url || '#';
+        link.textContent = item.title || '';
+        title.appendChild(link);
+        card.appendChild(title);
+
+        const excerpt = document.createElement('p');
+        excerpt.className = 'article-excerpt';
+        excerpt.textContent = item.description || '';
+        card.appendChild(excerpt);
+
+        const meta = document.createElement('div');
+        meta.className = 'article-meta';
+        let metaHtml = '<span class="meta-item">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 1024 1024">' +
+            '<path fill="currentColor" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"/>' +
+            '<path fill="currentColor" d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8H488c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.8-11.2z"/>' +
+            '</svg>' + escapeHtmlText(item.date || '') + '</span>';
+        if (item.tags && item.tags.length) {
+            metaHtml += '<span class="meta-item tags">' +
+                item.tags.map(t => '<span class="tag">' + escapeHtmlText(t) + '</span>').join('') +
+                '</span>';
+        }
+        meta.innerHTML = metaHtml;
+        card.appendChild(meta);
+
+        return card;
+    }
+
     function initLoadMore() {
         const articleGrid = document.getElementById('article-grid-latest');
         const paginationContainer = document.getElementById('pagination-container');
@@ -440,10 +559,21 @@
         const perPage = parseInt(articleGrid.getAttribute('data-per-page')) || 12;
         const totalArticles = parseInt(articleGrid.getAttribute('data-total')) || 0;
         const totalPages = Math.ceil(totalArticles / perPage);
+        const restData = readArticleData();
+        let renderedCount = articleGrid.querySelectorAll('.article-card').length;
 
         if (totalPages <= 1) {
             paginationContainer.style.display = 'none';
             return;
+        }
+
+        // 首屏之外的卡片按需追加，避免一次性把全部卡片塞进 DOM
+        function ensureRendered(endIndex) {
+            while (renderedCount < endIndex && renderedCount - perPage < restData.length) {
+                const item = restData[renderedCount - perPage];
+                articleGrid.appendChild(buildArticleCard(item));
+                renderedCount++;
+            }
         }
 
         function renderPaginationNumbers() {
@@ -513,9 +643,13 @@
         }
 
         function showPage(page, shouldScroll = false) {
-            const allCards = Array.from(articleGrid.querySelectorAll('.article-card'));
             const startIndex = (page - 1) * perPage;
-            const endIndex = Math.min(startIndex + perPage, allCards.length);
+            const endIndex = Math.min(startIndex + perPage, totalArticles);
+
+            // 先补齐本页需要的卡片（其余页保持未渲染）
+            ensureRendered(endIndex);
+
+            const allCards = Array.from(articleGrid.querySelectorAll('.article-card'));
 
             // 性能优化：先读取布局属性，再批量修改样式，避免强制重排
             let content, elementPosition;
@@ -537,6 +671,9 @@
                     card.classList.add('hidden');
                 }
             });
+
+            // 新生成的卡片里图片还是 data-src，交给懒加载统一接管
+            initLazyLoading();
 
             // 只在用户交互时滚动到内容顶部
             if (shouldScroll && content && elementPosition !== undefined) {

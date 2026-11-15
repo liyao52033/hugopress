@@ -5,7 +5,11 @@ const purgecss = require('@fullhuman/postcss-purgecss').default({
         path.join(__dirname, 'hugo_stats.json'),
         path.join(__dirname, 'layouts', '**', '*.html'),
         path.join(__dirname, 'content', '**', '*.md'),
-        path.join(__dirname, 'themes', '**', '*.html')
+        path.join(__dirname, 'themes', '**', '*.html'),
+        // JS 里动态创建/切换的类名（如 dashboard.js 生成的卡片、pagination 按钮）
+        // 只出现在脚本中，必须一起扫描，否则会被误删
+        path.join(__dirname, 'themes', '**', '*.js'),
+        path.join(__dirname, 'assets', '**', '*.js')
     ],
     defaultExtractor: (content) => {
         if (content.endsWith('.json')) {
@@ -39,8 +43,16 @@ const purgecss = require('@fullhuman/postcss-purgecss').default({
             'collapsing',
             'scrolled',
             /^dropdown/,
-            /^modal/,
-            /^offcanvas/,
+            // 模板里只有 docs/sidebar.html 的语言选择弹窗用到 modal，offcanvas 完全没用到
+            /^modal$/,
+            'modal-dialog',
+            'modal-content',
+            'modal-header',
+            'modal-body',
+            'modal-footer',
+            'modal-title',
+            'modal-open',
+            'modal-backdrop',
             /^alert/,
             /^bs-tooltip/,
             /^DocSearch/,
@@ -81,34 +93,20 @@ const purgecss = require('@fullhuman/postcss-purgecss').default({
             /^prism/,
             /^mermaid/,
             /^docsearch/,
+            // DocSearch 的 DOM 由 JS 动态注入，HTML 里搜不到，必须放行大写前缀
+            /^DocSearch/,
+            /^ds-/,
             /^bs-/,
             /^alert-/,
             /^btn-/,
             /^badge-/,
+            // 下面这些工具类只在 dashboard.js / app.js 里动态拼接，
+            // hugo_stats.json 里扫不到，但已由源码扫描覆盖，无需再整段放行
             /^bg-/,
             /^text-/,
             /^border-/,
             /^rounded-/,
-            /^shadow-/,
-            /^p-/,
-            /^m-/,
-            /^mt-/,
-            /^mb-/,
-            /^ms-/,
-            /^me-/,
-            /^pt-/,
-            /^pb-/,
-            /^ps-/,
-            /^pe-/,
-            /^d-/,
-            /^flex-/,
-            /^justify-/,
-            /^align-/,
-            /^order-/,
-            /^col-/,
-            /^row-/,
-            /^h-/,
-            /^w-/
+            /^shadow-/
         ],
         // greedy: 贪婪匹配 - 匹配整个选择器字符串（包括伪元素、伪类、属性选择器等）
         // 特点：最宽松，匹配包含模式的任何内容

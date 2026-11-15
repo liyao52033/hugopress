@@ -18,13 +18,8 @@
     <meta name="website" content="{{ .Site.BaseURL }}" />
     <meta name="algolia-site-verification" content="CA4B71628D467FFC" />
 
-    {{- $bootstrapCss := resources.Get "scss/bootstrap.min.css" -}}
-    {{- $bootstrapCss = $bootstrapCss | resources.ExecuteAsTemplate "/scss/bootstrap.min.css" . | css.PostCSS }}
-    {{/*  {{- if hugo.IsProduction }}
-        {{- $bootstrapCss = $bootstrapCss | fingerprint "sha384" }}
-    {{- end }}  */}}
-    {{/*  <link href="{{$bootstrapCss.RelPermalink}}" rel="stylesheet" {{ if hugo.IsProduction
-        }}integrity="{{ $bootstrapCss.Data.Integrity }}" {{ end -}} />  */}}
+    {{/* 注意：style.scss 内部已 @import "bootstrap/bootstrap" 编译出完整 Bootstrap，
+         这里不要再拼接 scss/bootstrap.min.css，否则整份 Bootstrap 会重复一遍（约 +230KB） */}}
 
     <!-- 所有 CSS 均应放在 <head>，确保渲染优先 -->
     <!-- favicon -->
@@ -43,7 +38,7 @@
         {{- $style = $style | minify }}
         {{/*  {{- $style = $style | minify | fingerprint "sha384" }}  */}}
     {{- end -}}
-    {{- $bundle := (slice $bootstrapCss $style) | resources.Concat "/scss/bundle.css" }}
+    {{- $bundle := (slice $style) | resources.Concat "/scss/bundle.css" }}
     {{- if hugo.IsProduction }}
         {{- $bundle = $bundle | fingerprint "sha384" }}
     {{- end }}

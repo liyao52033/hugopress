@@ -7,3 +7,5 @@ hugo_stats.json
 yarn.lock
 resources
 .github
+/.mimosa
+/.lighthouse

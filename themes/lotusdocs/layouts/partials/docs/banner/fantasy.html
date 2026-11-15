@@ -336,22 +336,24 @@
       var riliInterval = setInterval(drawRili, 3600000);
       drawRili();
 
-      // Canvas剪切蒙版实现
-      var screenMask = new Image();
-      screenMask.src = imagePaths.screenMask;
+      // Canvas剪切蒙版实现（screenImage 只在桌面端绘制，移动端跳过整段下载）
+      if (window.matchMedia("(min-width: 769px)").matches) {
+        var screenMask = new Image();
+        screenMask.src = imagePaths.screenMask;
 
-      var screen = new Image();
-      screen.src = imagePaths.screen;
+        var screen = new Image();
+        screen.src = imagePaths.screen;
 
-      var iv = setInterval(() => {
-        if (screen.complete && screenMask.complete) {
-          screenImageCtx.drawImage(screen, -300, -50, 1280, 720);
-          screenImageCtx.globalCompositeOperation = "destination-atop";
-          screenImageCtx.drawImage(screenMask, 0, 0);
-          screenImageCtx.globalCompositeOperation = "source-over";
-          clearInterval(iv);
-        }
-      }, 14);
+        var iv = setInterval(() => {
+          if (screen.complete && screenMask.complete) {
+            screenImageCtx.drawImage(screen, -300, -50, 1280, 720);
+            screenImageCtx.globalCompositeOperation = "destination-atop";
+            screenImageCtx.drawImage(screenMask, 0, 0);
+            screenImageCtx.globalCompositeOperation = "source-over";
+            clearInterval(iv);
+          }
+        }, 14);
+      }
 
       // ========== 自适应缩放相关变量（移到前面） ==========
       var scaleRatio = 1;
@@ -449,14 +451,14 @@
       doResize();
 
       // 加载图片
+      // 移动端只用 bg/mask/caidai/two/phoneLight，桌面端专属的装饰图先不下载
+      var isDesktop = window.matchMedia("(min-width: 769px)").matches;
+
       var bg = new Image();
       bg.src = imagePaths.bg;
 
       var mask = new Image();
       mask.src = imagePaths.mask;
-
-      var light = new Image();
-      light.src = imagePaths.light;
 
       var caidai = new Image();
       caidai.src = imagePaths.caidai;
@@ -464,11 +466,15 @@
       var two = new Image();
       two.src = imagePaths.two;
 
+      // 以下装饰图仅在桌面端绘制，移动端留空以免白下载（phoneLight 夜间移动端也会用到，保留）
+      var light = new Image();
       var screenLight = new Image();
-      screenLight.src = imagePaths.screenLight;
-
       var phoneLight = new Image();
       phoneLight.src = imagePaths.phoneLight;
+      if (isDesktop) {
+        light.src = imagePaths.light;
+        screenLight.src = imagePaths.screenLight;
+      }
 
       var phoneText = [
         {"time":0,"text":"凌晨啦!"},
@@ -829,8 +835,40 @@
         // 正确的 drawImage 参数顺序：(源图像, 源x, 源y, 源宽, 源高, 目标x, 目标y, 目标宽, 目标高)
         displayCtx.drawImage(cvs, 0, 0, cvs.width, cvs.height, drawX, drawY, drawWidth, drawHeight);
         displayCtx.restore();
-        
+
+        // 页面切到后台或 banner 滚出视口时暂停，避免空转烧 CPU
+        if (shouldRender) {
+          window.requestAnimationFrame(render);
+        } else {
+          renderPaused = true;
+        }
+      }
+
+      // 可见性开关：标签页隐藏或 banner 不可见时停掉动画帧
+      var shouldRender = true;
+      var renderPaused = false;
+
+      function resumeRender() {
+        if (!renderPaused) return;
+        renderPaused = false;
+        shouldRender = true;
         window.requestAnimationFrame(render);
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          shouldRender = false;
+        } else {
+          resumeRender();
+        }
+      });
+
+      var bannerEl = document.querySelector('.banner');
+      if (bannerEl && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          shouldRender = entries[0].isIntersecting && !document.hidden;
+          if (shouldRender) resumeRender();
+        }, { threshold: 0 }).observe(bannerEl);
       }
 
       window.requestAnimationFrame(render);

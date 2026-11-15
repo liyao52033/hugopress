@@ -22,7 +22,7 @@
     name: 'cloudreve'
     bg: '#eaf6ff'
     color: '#33a474' 
-  projectsimg: 'https://cnb.xiaoying.org.cn?random=5'
+  projectsimg: 'https://cnb.xiaoying.org.cn?random=12'
   github: 'https://cloudreve.xiaoying.org.cn/session'
   
 - name: '自建不蒜子API'
@@ -49,5 +49,5 @@
     name: "Bookmark Manager"
     bg: "#fff4e5"
     color: "#d97706"
-  projectsimg: "https://cnb.xiaoying.org.cn?random=1"
+  projectsimg: "https://cnb.xiaoying.org.cn?random=11"
   github: 'https://tab.xiaoying.org.cn/'

@@ -14,6 +14,23 @@
     background-repeat: no-repeat
 }
 
+/* 背景图是照片时白字对比度不足，叠一层暗色遮罩保证可读性 */
+.blogger-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(0, 0, 0, .32);
+    pointer-events: none;
+    z-index: 0
+}
+
+/* 内容压在遮罩之上 */
+.blogger-card > * {
+    position: relative;
+    z-index: 1
+}
+
 .blogger-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 36px rgba(59, 130, 246, .45), 0 6px 18px rgba(59, 130, 246, .35), 0 0 0 2px rgba(59, 130, 246, .25)

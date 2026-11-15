@@ -27,7 +27,51 @@
         {{if hugo.IsProduction}}
             {{ $docsearchJs = $docsearchJs | fingerprint "sha256" }}
         {{end}}
-        <script src="{{ $docsearchJs.RelPermalink }}" async {{ if hugo.IsProduction }}integrity="{{ $docsearchJs.Data.Integrity }}"{{ end }}></script>
+        {{/* DocSearch 主包约 490KB，首屏用不到：等用户首次交互或浏览器空闲足够久后再加载 */}}
+        <script>
+            (function () {
+                var loaded = false;
+                function loadDocSearch() {
+                    if (loaded) return;
+                    loaded = true;
+                    var s = document.createElement('script');
+                    s.src = '{{ $docsearchJs.RelPermalink }}';
+                    s.async = true;
+                    {{ if hugo.IsProduction }}s.integrity = '{{ $docsearchJs.Data.Integrity }}';{{ end }}
+                    document.head.appendChild(s);
+                }
+
+                // 用户一旦与搜索框交互，立即加载（不等空闲）
+                ['pointerdown', 'focusin', 'keydown'].forEach(function (evt) {
+                    document.addEventListener(evt, function (e) {
+                        if (e.target && e.target.closest && e.target.closest('#docsearch, .DocSearch-Button')) {
+                            loadDocSearch();
+                        }
+                    }, { passive: true });
+                });
+
+                // 首次交互（点击/滚动/按键）后再排空闲加载，避免和首屏渲染抢主线程
+                function scheduleAfterInteraction() {
+                    var fired = false;
+                    function once() {
+                        if (fired) return;
+                        fired = true;
+                        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (evt) {
+                            window.removeEventListener(evt, once, true);
+                        });
+                        if ('requestIdleCallback' in window) {
+                            requestIdleCallback(loadDocSearch, { timeout: 6000 });
+                        } else {
+                            setTimeout(loadDocSearch, 3000);
+                        }
+                    }
+                    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (evt) {
+                        window.addEventListener(evt, once, { passive: true, once: true, capture: true });
+                    });
+                }
+                scheduleAfterInteraction();
+            })();
+        </script>
         {{- partialCached "docs/footer/docsearch.html" . -}}
     {{ end }}
 

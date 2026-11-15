@@ -27,90 +27,46 @@
             {{ partial "dashboard/skeleton.html" }}
             {{ end }}
         </div>
-        <div class="article-grid" id="article-grid-latest" style="display: none;" data-page="1" data-per-page="12"
-            data-total="{{ len $sortedLatest }}">
-            {{ range $index, $page := $sortedLatest }}
-            <div class="article-card" data-url="{{ $page.Permalink }}" data-page="{{ add (div $index 12) 1 }}" >
-                <div class="article-cover">
-                    {{ with $page.Params.cover }}
-                    {{ $coverImage := . }}
-                    {{ $isExternal := or (hasPrefix $coverImage "http://") (hasPrefix $coverImage "https://") }}
-                    {{ if $isExternal }}
-                    <img data-src="{{ $coverImage }}"
-                        srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-                        sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-                        class="cover-image" loading="lazy" width="640" height="360">
-                    {{ else }}
-                    <img data-src="{{ $coverImage }}"
-                        srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-                        sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-                        class="cover-image" loading="lazy" width="640" height="360">
-                    {{ end }}
-                    {{ else with $page.Params.images }}
-                    {{ range first 1 (shuffle .) }}
-                    {{ $coverImage := . }}
-                    {{ $isExternal := or (hasPrefix $coverImage "http://") (hasPrefix $coverImage "https://") }}
-                    {{ if $isExternal }}
-                    <img data-src="{{ $coverImage }}"
-                        srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-                        sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-                        class="cover-image" loading="lazy" width="640" height="360">
-                    {{ else }}
-                    <img data-src="{{ $coverImage }}"
-                        srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-                        sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-                        class="cover-image" loading="lazy" width="640" height="360">
-                    {{ end }}
-                    {{ end }}
-                    {{ else }}
-                    <div class="cover-placeholder">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 1024 1024"
-                            class="placeholder-icon">
-                            <path
-                                d="M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656zM304 280a56 56 0 1 1 112 0 56 56 0 0 1 1-112 0zm376 280H304c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h376c4.4 0 8 3.6 8 8v48c0 4.4-3.6 8-8 8zm-200 144H304c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h176c4.4 0 8 3.6 8 8v48c0 4.4-3.6 8-8 8z" />
-                        </svg>
-                    </div>
-                    {{ end }}
-                </div>
-                <div class="article-header">
-                    {{ if $page.Params.fix }}
-                    <span class="article-badge badge-featured">置顶</span>
-                    {{ end }}
-                    {{ with $page.Params.categories }}
-                    {{ range first 1 . }}
-                    <span class="article-badge badge-category">{{ . }}</span>
-                    {{ end }}
-                    {{ end }}
-                </div>
-                <h3 class="article-title">
-                    <a href="{{ $page.Permalink }}">{{ $page.Title }}</a>
-                </h3>
-                <p class="article-excerpt">
-                    {{ if and $page.Description }}
-                        {{ $page.Description | truncate (.Site.Params.docs.homeDescTrunc | default 100) }}
-                    {{ end }}
-                </p>
-                <div class="article-meta">
-                    <span class="meta-item">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 1024 1024">
-                            <path fill="currentColor"
-                                d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" />
-                            <path fill="currentColor"
-                                d="M686.7 638.6L544.1 535.5V288c0-4.4-3.6-8-8-8H488c-4.4 0-8 3.6-8 8v275.4c0 2.6 1.2 5 3.3 6.5l165.4 120.6c3.6 2.6 8.6 1.8 11.2-1.7l28.6-39c2.6-3.7 1.8-8.7-1.8-11.2z" />
-                        </svg>
-                        {{ $page.Date.Format "2006-01-02" }}
-                    </span>
-                    {{ if $page.Params.tags }}
-                    <span class="meta-item tags">
-                        {{ range first 3 $page.Params.tags }}
-                        <span class="tag">{{ . }}</span>
-                        {{ end }}
-                    </span>
-                    {{ end }}
-                </div>
-            </div>
+        {{/* 首屏只输出 12 张卡片；剩余文章序列化成 JSON，翻页时由 dashboard.js 生成，
+             避免一次性输出上百张卡片撑爆 DOM（Lighthouse dom-size 告警） */}}
+        {{ $perPage := 12 }}
+        {{ $firstBatch := first $perPage $sortedLatest }}
+        <div class="article-grid" id="article-grid-latest" style="display: none;" data-page="1"
+            data-per-page="{{ $perPage }}" data-total="{{ len $sortedLatest }}">
+            {{ range $firstBatch }}
+            {{ partial "dashboard/article-card.html" (dict "page" .) }}
             {{ end }}
         </div>
+
+        {{/* 其余文章的精简数据（只带卡片渲染需要的字段） */}}
+        {{ $rest := after $perPage $sortedLatest }}
+        {{ $items := slice }}
+        {{ range $rest }}
+        {{ $page := . }}
+        {{ $category := "" }}
+        {{ with $page.Params.categories }}
+        {{ $category = index . 0 }}
+        {{ end }}
+        {{ $cover := "" }}
+        {{ with $page.Params.cover }}
+        {{ $cover = . }}
+        {{ else }}
+        {{ with $page.Params.images }}
+        {{ $cover = index (shuffle .) 0 }}
+        {{ end }}
+        {{ end }}
+        {{ $items = $items | append (dict
+            "url" $page.Permalink
+            "title" $page.Title
+            "description" ($page.Description | default "" | truncate (site.Params.docs.homeDescTrunc | default 100))
+            "date" ($page.Date.Format "2006-01-02")
+            "fix" (default false $page.Params.fix)
+            "category" $category
+            "tags" (first 3 ($page.Params.tags | default slice))
+            "cover" $cover
+        ) }}
+        {{ end }}
+        <script type="application/json" id="article-data">{{ $items | jsonify | safeJS }}</script>
         <div class="pagination" id="pagination-container" style="display: none;">
             <div class="pagination-nav">
                 <button class="pagination-btn pagination-prev" id="pagination-prev" disabled aria-label="上一页"

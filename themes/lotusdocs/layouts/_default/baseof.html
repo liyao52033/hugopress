@@ -11,7 +11,9 @@
     <main class="mb-4 flex-grow-1" id="content" style="padding-top: calc(70px);">
         {{- block "main" . }}{{- end }}
         {{/* front matter 里写了 twikoo: true 的非 docs 页面也挂评论区 */}}
-        {{ if .Params.twikoo }}{{- partial "comments.html" . -}}{{ end }}
+        {{ if .Params.twikoo }}
+            {{- partial "comments.html" . -}}
+        {{ end }}
     </main>
 
     {{/* common CSS and JS */}}

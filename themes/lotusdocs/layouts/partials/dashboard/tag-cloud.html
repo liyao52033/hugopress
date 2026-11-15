@@ -1,6 +1,6 @@
 <div class="tag-cloud">
     <div class="tag-header">
-        <h3 class="tag-title">热门标签</h3>
+        <h2 class="tag-title">热门标签</h2>
     </div>
     <div class="tag-content">
         {{ if .Site.Taxonomies.tags }}
@@ -33,7 +33,7 @@
         {{ end }}
     </div>
     <div class="category-tree">
-        <h3 class="category-title">分类导航</h3>
+        <h2 class="category-title">分类导航</h2>
         {{ if .Site.Taxonomies.categories }}
         <ul class="category-list">
             {{ $categories := .Site.Taxonomies.categories }}
