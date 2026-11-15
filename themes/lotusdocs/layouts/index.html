@@ -58,15 +58,15 @@
                 {{ partial "dashboard/smart-recommend.html" . }}
                 {{ partial "dashboard/tag-cloud.html" . }}
                 {{ partial "dashboard/activity-timeline.html" . }}
-                {{/* 友链已集中到 /friend/ 页面，首页侧边栏不再重复 */}}
             </div>
         </div>
     </div>
 
     {{ if .Site.Params.weather.enabled }}
+    {{ $weatherApiKey := getenv "QQMAP_KEY" | default .Site.Params.weather.apiKey }}
     <script>
         window.WeatherConfig = {
-            apiKey: '{{ .Site.Params.weather.apiKey | safeJS }}',
+            apiKey: '{{ $weatherApiKey | safeJS }}',
             cacheDuration:  '{{ .Site.Params.weather.cacheDuration }}'
         };
     </script>
