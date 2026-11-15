@@ -5,6 +5,7 @@
   <h1 class="mb-2">友情链接</h1>
   <p class="text-muted mb-4">长期更新、内容扎实的个人站点与技术博客。想交换友链，欢迎在评论区留言。</p>
 
+
   {{ with $data }}
     {{ range .links }}
       <section class="mb-5">
@@ -38,9 +39,68 @@
   {{ else }}
     <div class="alert alert-warning">暂无友链数据。</div>
   {{ end }}
+
+  <section class="mt-5">
+    <h2 class="h4 mb-2">友链申请</h2>
+    <p class="text-muted">
+      申请前请先在贵站添加本站友链，再在下方评论区留言。请确保网站可以正常访问、内容健康且持续更新；
+      头像地址为可选项，建议使用稳定的 HTTPS 图片链接。
+    </p>
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <div class="friend-info-card h-100">
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <h3 class="h5 mb-0">申请信息</h3>
+            <button class="btn btn-sm btn-outline-primary friend-copy-button" type="button" data-copy-target="friend-application-info">复制申请信息</button>
+          </div>
+          <div class="friend-info-content" id="friend-application-info">
+            <p class="friend-info-row"><span>网站名称</span><span>（填写你的站点名称）</span></p>
+            <p class="friend-info-row"><span>网站地址</span><span>（填写你的站点 URL）</span></p>
+            <p class="friend-info-row"><span>网站描述</span><span>（简要介绍你的站点）</span></p>
+            <p class="friend-info-row mb-0"><span>头像地址（可选）</span><span>（填写头像图片 URL）</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="friend-info-card h-100">
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <h3 class="h5 mb-0">本站信息</h3>
+            <button class="btn btn-sm btn-outline-primary friend-copy-button" type="button" data-copy-target="friend-site-info">复制本站信息</button>
+          </div>
+          <div class="friend-info-content" id="friend-site-info">
+            <p class="friend-info-row"><span>网站名称</span><span>编程随笔</span></p>
+            <p class="friend-info-row"><span>网站地址</span><span>https://xiaoying.org.cn/</span></p>
+            <p class="friend-info-row"><span>网站描述</span><span>记录技术学习与实践的个人博客</span></p>
+            <p class="friend-info-row mb-0"><span>头像地址</span><span>https://xiaoying.org.cn/logo.png</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <style>
+  .friend-info-card {
+    padding: 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+  .friend-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .friend-info-row span:first-child {
+    flex: 0 0 8.5rem;
+    color: #6b7280;
+  }
+  .friend-info-row span:last-child {
+    overflow-wrap: anywhere;
+  }
+  [data-dark-mode] .friend-info-card { background: #111c30; border-color: #2b3a52; }
+  [data-dark-mode] .friend-info-row span:first-child { color: #cbd5e1; }
   .friend-card {
     display: flex;
     align-items: flex-start;
@@ -77,4 +137,33 @@
   [data-dark-mode] .friend-card-desc { color: #cbd5e1; }
   [data-dark-mode] .friend-card-avatar { background: #1e293b; }
 </style>
+<script>
+  document.querySelectorAll(".friend-copy-button").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const content = document.getElementById(button.dataset.copyTarget);
+      if (!content) {
+        console.error(`找不到要复制的友链信息：${button.dataset.copyTarget}`);
+        button.textContent = "复制失败，请手动复制";
+        return;
+      }
+
+      const text = Array.from(content.querySelectorAll(".friend-info-row"))
+        .map((row) => Array.from(row.children).map((field) => field.textContent.trim()).join("："))
+        .join("\n");
+      const originalLabel = button.textContent;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "已复制";
+      } catch (error) {
+        console.error("复制友链信息失败：", error);
+        button.textContent = "复制失败，请手动复制";
+      }
+
+      window.setTimeout(() => {
+        button.textContent = originalLabel;
+      }, 2000);
+    });
+  });
+</script>
 {{ end }}

@@ -1,24 +1,6 @@
 {
   "links": [
     {
-      "title": "个人站点",
-      "desc": "",
-      "list": [
-        {
-          "name": "One",
-          "url": "https://onedayxyy.cn/",
-          "description": "明心静性，爱自己（基于vitepress）",
-          "irregular": true
-        },
-        {
-          "name": "One",
-          "url": "https://zola.onedayxyy.cn/",
-          "description": "明心静性，爱自己（基于rust开发的zola，移植自张洪heo博客）",
-          "irregular": true
-        }
-      ]
-    },
-    {
       "title": "VitePress",
       "desc": "",
       "list": [

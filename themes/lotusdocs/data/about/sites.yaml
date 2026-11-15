@@ -1,20 +1,53 @@
 - name: "hugo博客"
+  desc: "个人技术博客，记录前端、后端、开发工具与项目实践等内容。"
+  tag:
+    name: "Hugo"
+    bg: "#eaf6ff"
+    color: "#33a474"
+  projectsimg: "https://cnb.xiaoying.org.cn?random=7"
   github: "https://hugo.xiaoying.org.cn/"
 
 - name: 'teek博客'
+  desc: "基于 Teek 主题搭建的个人技术博客，分享技术文章与开发经验。"
+  tag:
+    name: "Teek"
+    bg: "#e3edfa"
+    color: "#3976c6"
+  projectsimg: "https://cnb.xiaoying.org.cn?random=8"
   github: 'https://teek.xiaoying.org.cn/'
   
 - name: '网盘系统'
-  github: 'https://pan.xiaoying.org.cn/session'
-  
-- name: 'supabase接口'
-  github: 'https://ssl.xiaoying.org.cn/'
-  
-- name: 'BiliMind·收藏夹知识库'
-  github: 'https://bilibili.xiaoying.org.cn/'
+  desc: "参考 Cloudreve 的简化版云盘，面向 EdgeOne Makers 部署。支持多用户、多存储、多权限、文件分享、在线预览等功能"
+  tag: 
+    name: 'cloudreve'
+    bg: '#eaf6ff'
+    color: '#33a474' 
+  projectsimg: 'https://cnb.xiaoying.org.cn?random=5'
+  github: 'https://cloudreve.xiaoying.org.cn/session'
   
 - name: '自建不蒜子API'
+  desc: "自建的不蒜子访问量统计 API，为网站提供页面访问量与访客统计服务。"
+  tag:
+    name: "API"
+    bg: "#fffbe6"
+    color: "#e4ae3a"
+  projectsimg: "https://cnb.xiaoying.org.cn?random=9"
   github: 'https://busuanzi-eo.xiaoying.org.cn/'
   
 - name: '随机图片API'
+  desc: "提供随机图片获取服务，可用于博客文章封面及网站配图。"
+  tag:
+    name: "Image API"
+    bg: "#eaf6ff"
+    color: "#33a474"
+  projectsimg: "https://cnb.xiaoying.org.cn?random=10"
   github: 'https://cnb.xiaoying.org.cn/'
+
+- name: '书签管理器'
+  desc: "集中展示与管理网络书签的静态站点，支持访客浏览、管理员登录后草稿编辑，并一键提交到 GitHub。可部署到 EdgeOne Makers。"
+  tag:
+    name: "Bookmark Manager"
+    bg: "#fff4e5"
+    color: "#d97706"
+  projectsimg: "https://cnb.xiaoying.org.cn?random=1"
+  github: 'https://tab.xiaoying.org.cn/'

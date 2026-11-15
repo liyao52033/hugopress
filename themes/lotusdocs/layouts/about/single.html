@@ -1,5 +1,7 @@
 {{ define "main" }}
 
+<div>
+
 <div class="about-hero">
   <div class="about-info">
     <h1 class="about-title">
@@ -116,6 +118,31 @@
   <h2 class="oss-title">个人网站</h2>
   <div class="oss-list">
     {{ range .Site.Data.about.sites }}
+    <div class="oss-card">
+      <div class="oss-img-wrap">
+        <img src="{{ .projectsimg }}" class="oss-img" />
+      </div>
+      <div class="oss-content">
+        <div class="oss-name">
+          {{ .name }}
+          <span class="oss-tag" style="background-color: {{ .tag.bg }}; color: {{ .tag.color }};">
+            {{ .tag.name }}
+          </span>
+        </div>
+        <div class="oss-desc">{{ .desc }}</div>
+        <div class="oss-footer">
+          <a class="oss-btn" href="{{ .github }}" target="_blank">查看网站</a>
+        </div>
+      </div>
+    </div>
+    {{ end }}
+  </div>
+</div>
+
+{{/*  <div class="oss-section">
+  <h2 class="oss-title">个人网站</h2>
+  <div class="oss-list">
+    {{ range .Site.Data.about.sites }}
     <a class="oss-card" href="{{ .github }}" target="_blank" rel="noopener noreferrer">
       <div class="oss-content">
         <div class="oss-name oss-site-name">
@@ -125,7 +152,8 @@
     </a>
     {{ end }}
   </div>
-</div>
+</div>  */}}
 
+</div>
 
 {{ end }}

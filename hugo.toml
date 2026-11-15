@@ -289,7 +289,7 @@ ignoreLogs = ['warning-goldmark-raw-html']
      # 天气 API 配置
     [params.weather]
         enabled = true
-        apiKey = "NUIBZ-T3YW3-BYN3X-OCL46-7SFC2-XBBS2"
+        apiKey = ""
     
 [menu]
     [[menu.primary]]

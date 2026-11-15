@@ -1,10 +1,9 @@
 const NOT_FOUND_PATH = '/404.html';
 
 // 腾讯位置服务 key：优先取环境变量 QQMAP_KEY，取不到回退站点配置里的公开 key
-// （该 key 本来就随首页下发到浏览器，放这里不算额外暴露）
 const QQMAP_KEY =
     (typeof process !== 'undefined' && process.env && process.env.QQMAP_KEY) ||
-    'NUIBZ-T3YW3-BYN3X-OCL46-7SFC2-XBBS2';
+    '';
 
 async function serveNotFound(context, url, reason) {
     // 兜底：把未命中的路径交还给自定义 404 页面，同时保留 404 状态码。

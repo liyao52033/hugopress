@@ -12,7 +12,6 @@ author:
   link: https://xiaoying.org.cn
 cover: https://cnb.xiaoying.org.cn?random=/pages/9333df
 license: true
-twikoo: true
 footer: false
 ---
 
