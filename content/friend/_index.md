@@ -5,4 +5,5 @@ url: /friend/
 type: friends
 icon: handshake
 weight: 20
+twikoo: true
 ---

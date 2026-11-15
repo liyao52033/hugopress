@@ -1,0 +1,42 @@
+{{/* 通用评论区（Twikoo）：给非 docs 模板的页面用，有 .Params.twikoo 为 true 才挂载 */}}
+{{ with .Site.Params.twikoo }}
+  {{ if and .enabled .envId }}
+    <div class="container py-4 comments-wrap">
+      <h2 class="h4 mb-3">评论</h2>
+      <div id="tcomment"></div>
+      <noscript>评论需要启用 JavaScript。</noscript>
+    </div>
+
+    <script>
+      (function () {
+        var envId = {{ $.Site.Params.twikoo.envId }};
+        var lang = {{ $.Site.LanguageCode | default "zh-CN" }};
+
+        function init() {
+          if (!window.twikoo || !document.getElementById('tcomment')) return false;
+          try {
+            window.twikoo.init({ el: '#tcomment', envId: envId, lang: lang });
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function loadTwikoo() {
+          if (window.twikoo) return init();
+          var s = document.createElement('script');
+          s.src = '{{ (resources.Get "docs/js/twikoo.min.js").RelPermalink }}';
+          s.async = true;
+          s.onload = init;
+          document.head.appendChild(s);
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', loadTwikoo, { once: true });
+        } else {
+          loadTwikoo();
+        }
+      })();
+    </script>
+  {{ end }}
+{{ end }}

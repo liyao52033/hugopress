@@ -100,21 +100,6 @@
             }[c]));
         }
 
-        // 卡片级过滤：只作用于当前可见面板，保证即输即有的手感
-        function filterCards(query) {
-            const articleCards = document.querySelectorAll('.article-card, .list-item, .featured-card');
-            articleCards.forEach(card => {
-                const title = card.querySelector('.article-title, .list-title, .featured-title');
-                const excerpt = card.querySelector('.article-excerpt, .featured-excerpt');
-                let match = false;
-
-                if (title && title.textContent.toLowerCase().includes(query)) match = true;
-                if (!match && excerpt && excerpt.textContent.toLowerCase().includes(query)) match = true;
-
-                card.style.display = (query === '' || match) ? '' : 'none';
-            });
-        }
-
         // 全站检索：命中标题/摘要/标签/正文，按权重排序
         function searchAll(query) {
             const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -177,7 +162,6 @@
 
         searchInput.addEventListener('input', function (e) {
             const query = e.target.value.toLowerCase().trim();
-            filterCards(query);
 
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {

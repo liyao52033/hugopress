@@ -41,9 +41,8 @@
           }
           html,
           body {
-            height: 100%;
             min-height: 100vh;
-            font-size: 32px;
+            font-size: 16px;
             font-weight: 500;
             color: #5d7399;
             margin: 0;
@@ -51,8 +50,9 @@
             border: 0;
           }
           .content404 {
-            height: 100%;
             position: relative;
+            min-height: 100vh;
+            height: auto;
             z-index: 1;
             background-color: #d2e1ec;
             background-image: -webkit-linear-gradient(top, #bbcfe1 0%, #e8f2f6 80%);
@@ -67,36 +67,50 @@
             pointer-events: none;
             z-index: 20;
           }
-      
           .main-text {
-            padding: 20vh 20px 0 20px;
+            position: relative;
+            z-index: 2;
+            padding: clamp(4rem, 12vh, 9rem) 20px clamp(11rem, 25vw, 13rem);
             text-align: center;
-            line-height: 2em;
-            font-size: 5vh;
+            line-height: 1.5;
           }
       
           .main-text h1 {
-            font-size: 45px;
-            line-height: 48px;
+            font-size: clamp(1.75rem, 6vw, 2.75rem);
+            line-height: 1.3;
             margin: 0;
             padding: 0;
           }
       
-          .main-text-a {
-            height: 32px;
-            margin-left: auto;
-            margin-right: auto;
-            text-align: center;
+          /* 说明文字与导航各自成行，高度自适应，小屏不会再互相压住 */
+          .main-text-desc {
+            max-width: 34rem;
+            margin: 1.25rem auto 0;
+            font-size: clamp(.95rem, 2.4vw, 1.15rem);
+            line-height: 1.7;
           }
       
-          .main-text-a a {
-            font-size: 16px;
+          .main-text-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem .75rem;
+            margin: 1.5rem auto 0;
+            font-size: clamp(.9rem, 2vw, 1rem);
+          }
+      
+          .main-text-links a {
             text-decoration: none;
             color: #0066CC;
           }
       
-          .main-text-a a:hover {
+          .main-text-links a:hover {
             color: #000;
+          }
+      
+          .main-text-links .sep {
+            opacity: .5;
           }
       
           .home-link {
@@ -113,6 +127,7 @@
           }
       
           .ground {
+            z-index: 1;
             height: 160px;
             width: 100%;
             position: absolute;
@@ -148,10 +163,12 @@
             box-shadow: 325px -275px 15px #b4bed1, 620px -580px 15px #adb9cd, 925px -875px 15px #a1aec6, 1220px -1180px 15px #b7c1d3, 1545px -1455px 15px #7e90b0, 1795px -1805px 15px #b0bccf, 2080px -2120px 15px #b7c1d3, 2395px -2405px 15px #8e9eba, 2730px -2670px 15px #b7c1d3, 2995px -3005px 15px #9dabc4, 3285px -3315px 15px #a1aec6, 3620px -3580px 15px #8193b2, 3880px -3920px 15px #aab6cb, 4225px -4175px 15px #9dabc4, 4510px -4490px 15px #8e9eba, 4785px -4815px 15px #a7b4c9;
           }
       
+          /* 雪堆与其上的小铲子全部用 em 定尺寸，跟着字号等比缩放，
+             小屏收字号时不会再错位压到正文 */
           .mound {
-            margin-top: -80px;
+            margin-top: -1.05em;
             font-weight: 800;
-            font-size: 180px;
+            font-size: clamp(120px, 36vw, 180px);
             text-align: center;
             color: #dd4040;
             pointer-events: none;
@@ -160,34 +177,34 @@
           .mound:before {
             content: '';
             display: block;
-            width: 600px;
-            height: 200px;
+            width: 3.333em;
+            height: 1.111em;
             position: absolute;
             left: 50%;
-            margin-left: -300px;
-            top: 50px;
+            margin-left: -1.667em;
+            top: .278em;
             z-index: 1;
             border-radius: 100%;
             background-color: #e8f2f6;
-            background-image: -webkit-linear-gradient(top, #dee8f1, #f6f9fa 60px);
-            background-image: linear-gradient(to bottom, #dee8f1, #f6f9fa 60px);
+            background-image: -webkit-linear-gradient(top, #dee8f1, #f6f9fa .333em);
+            background-image: linear-gradient(to bottom, #dee8f1, #f6f9fa .333em);
           }
       
           .mound:after {
             content: '';
             display: block;
-            width: 28px;
-            height: 6px;
+            width: .156em;
+            height: .033em;
             position: absolute;
             left: 50%;
-            margin-left: -150px;
-            top: 68px;
+            margin-left: -.833em;
+            top: .378em;
             z-index: 2;
             background: #dd4040;
             border-radius: 100%;
             -webkit-transform: rotate(-15deg);
             transform: rotate(-15deg);
-            box-shadow: -56px 12px 0 1px #dd4040, -126px 6px 0 2px #dd4040, -196px 24px 0 3px #dd4040;
+            box-shadow: -.311em .067em 0 1px #dd4040, -.7em .033em 0 2px #dd4040, -1.089em .133em 0 3px #dd4040;
           }
       
           .mound_text {
@@ -197,12 +214,12 @@
       
           .mound_spade {
             display: block;
-            width: 35px;
-            height: 30px;
+            width: .194em;
+            height: .167em;
             position: absolute;
             right: 50%;
             top: 42%;
-            margin-right: -250px;
+            margin-right: -1.389em;
             z-index: 0;
             -webkit-transform: rotate(35deg);
             transform: rotate(35deg);
@@ -210,6 +227,13 @@
           }
       
           .mound_spade:before,
+          /* 铲子是按桌面宽度摆的装饰，窄屏会溢出到画面外，直接不画 */
+          @media screen and (max-width: 768px) {
+            .mound_spade {
+              display: none;
+            }
+          }
+      
           .mound_spade:after {
             content: '';
             display: block;
@@ -218,21 +242,28 @@
       
           .mound_spade:before {
             width: 40%;
-            height: 30px;
+            height: .167em;
             bottom: 98%;
             left: 50%;
             margin-left: -20%;
             background: #dd4040;
           }
       
+          /* 铲子是按桌面宽度摆的装饰，窄屏会溢出到画面外，直接不画 */
+          @media screen and (max-width: 768px) {
+            .mound_spade {
+              display: none;
+            }
+          }
+      
           .mound_spade:after {
             width: 100%;
-            height: 30px;
-            top: -55px;
+            height: .167em;
+            top: -.306em;
             left: 0%;
             box-sizing: border-box;
-            border: 10px solid #dd4040;
-            border-radius: 4px 4px 20px 20px;
+            border: .056em solid #dd4040;
+            border-radius: .022em .022em .111em .111em;
           }
         </style>
       
@@ -243,14 +274,14 @@
           <canvas class="snow" id="snow" width="1349" height="400"></canvas>
           <div class="main-text">
             <h1>404 天啊。<br>页面失踪了。</h1>
-            <p class="main-text-a">地址可能拼错了，或者这篇内容已经搬走。</p>
-            <div class="main-text-a">
+            <p class="main-text-desc">地址可能拼错了，或者这篇内容已经搬走。</p>
+            <nav class="main-text-links" aria-label="404 页面导航">
               <a href="/">&lt; 返回首页</a>
-              <span> · </span>
+              <span class="sep" aria-hidden="true">·</span>
               <a href="/search/">搜索文章</a>
-              <span> · </span>
+              <span class="sep" aria-hidden="true">·</span>
               <a href="/archives/">文章归档</a>
-            </div>
+            </nav>
           </div>
           <div class="ground">
             <div class="mound">

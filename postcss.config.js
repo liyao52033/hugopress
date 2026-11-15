@@ -64,7 +64,12 @@ const purgecss = require('@fullhuman/postcss-purgecss').default({
             'info',
             'alarm-item',
             'alarm-title',
-            'alarm-content'
+            'alarm-content',
+            // 这几个类只在 dashboard.js 里动态创建/切换，模板 HTML 里搜不到，
+            // PurgeCSS 会把对应样式一并删掉，必须显式放行
+            /^quick-search/,
+            'pagination-ellipsis',
+            'spinning'
         ],
         // deep: 深度匹配 - 匹配类名、ID或标签名的一部分
         // 特点：使用正则表达式，匹配包含模式的字符串
