@@ -6,38 +6,19 @@
 */ -}}
 {{- $page := .page -}}
 {{- $trunc := site.Params.docs.homeDescTrunc | default 100 -}}
+{{- $coverImage := $page.Params.cover -}}
+{{- if not $coverImage -}}
+{{- with $page.Params.images -}}
+{{- $coverImage = index (shuffle .) 0 -}}
+{{- end -}}
+{{- end -}}
 <div class="article-card" data-url="{{ $page.Permalink }}">
     <div class="article-cover">
-        {{ with $page.Params.cover }}
-        {{ $coverImage := . }}
-        {{ $isExternal := or (hasPrefix $coverImage "http://") (hasPrefix $coverImage "https://") }}
-        {{ if $isExternal }}
+        {{ with $coverImage }}
         <img data-src="{{ $coverImage }}"
             srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
             sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
             class="cover-image" loading="lazy" width="640" height="360">
-        {{ else }}
-        <img data-src="{{ $coverImage }}"
-            srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-            sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-            class="cover-image" loading="lazy" width="640" height="360">
-        {{ end }}
-        {{ else with $page.Params.images }}
-        {{ range first 1 (shuffle .) }}
-        {{ $coverImage := . }}
-        {{ $isExternal := or (hasPrefix $coverImage "http://") (hasPrefix $coverImage "https://") }}
-        {{ if $isExternal }}
-        <img data-src="{{ $coverImage }}"
-            srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-            sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-            class="cover-image" loading="lazy" width="640" height="360">
-        {{ else }}
-        <img data-src="{{ $coverImage }}"
-            srcset="{{ $coverImage }} 320w, {{ $coverImage }} 640w, {{ $coverImage }} 960w"
-            sizes="(max-width: 320px) 320px, (max-width: 640px) 640px, 960px" alt="{{ $page.Title }}"
-            class="cover-image" loading="lazy" width="640" height="360">
-        {{ end }}
-        {{ end }}
         {{ else }}
         <div class="cover-placeholder">
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 1024 1024"

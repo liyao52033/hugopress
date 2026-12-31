@@ -131,6 +131,78 @@ const getFirstParagraph = (content, maxLength = 100) => {
   return result || text.substring(0, maxLength).trim();
 };
 
+const SUMMARY_SYSTEM_PROMPT = `你是一个以第一视角写作的个人博客作者。你的博客记录技术学习、日常生活和真实感悟。
+
+你的任务是：读完一篇博客文章后，为它写一段友好、自然、像博客导语一样的"文章摘要"。
+
+核心规则：
+1. 输出只要一段摘要文字，不要标题、不要列表、不要"本文""这篇文章""总之"之类的套话。
+2. 表达要自然、口语化，像一个真实的博主在跟读者打招呼或做开场铺垫，有一点"人味"。
+3. 不要堆砌概念、不要写得像说明书或提纲总结。
+4. 贴近原文真实内容，保留原作者的情绪和语气。
+5. 技术文章保持清晰但不要生硬，生活/感悟类文章语气柔和一些。
+6. 字数控制在 60～120 字左右，越短、越准越好，不要啰嗦。
+7. 纯正文内容输出（不带任何前缀或说明）。`;
+
+/**
+ * 调用 DeepSeek 生成文章摘要
+ * @param {string} content - Markdown 正文
+ * @returns {Promise<string|null>} 摘要，失败或未配置时返回 null
+ */
+const generateSummaryByAI = async (content) => {
+  const { DEEPSEEK_API_URL: apiUrl, DEEPSEEK_API_KEY: apiKey } = process.env;
+  if (!apiUrl || !apiKey) {
+    console.warn('⚠️ 未配置 DEEPSEEK_API_URL 或 DEEPSEEK_API_KEY，跳过AI摘要生成');
+    return null;
+  }
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: process.env.DEEPSEEK_API_MODEL || 'deepseek-flash',
+        messages: [
+          { role: 'system', content: SUMMARY_SYSTEM_PROMPT },
+          { role: 'user', content }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`DeepSeek API 请求失败: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const summary = data?.choices?.[0]?.message?.content;
+    if (typeof summary !== 'string' || !summary.trim()) {
+      throw new Error('DeepSeek API 未返回有效摘要');
+    }
+
+    return summary.trim();
+  } catch (error) {
+    console.error(`❌ AI生成摘要失败: ${error.message}`);
+    return null;
+  }
+};
+
+const generateSummariesBatch = async (tasks, concurrency = 5) => {
+  const results = new Map();
+
+  for (let i = 0; i < tasks.length; i += concurrency) {
+    const batch = tasks.slice(i, i + concurrency);
+    const summaries = await Promise.all(
+      batch.map(task => generateSummaryByAI(task.content))
+    );
+    batch.forEach((task, index) => results.set(task.filePath, summaries[index]));
+  }
+
+  return results;
+};
+
 const inferImageExtension = (contentType = '') => {
   const normalized = contentType.toLowerCase();
   if (normalized.includes('image/jpeg') || normalized.includes('image/jpg')) return '.jpg';
@@ -205,7 +277,7 @@ const generateImageByAI = async (prompt) => {
         prompt,
         model: 'gpt-image-2',
         n: 1,
-        size: '1024x1024',
+        size: '1920x1080',
         quality: "medium",
         response_format: "b64_json",
       })
@@ -504,6 +576,7 @@ const removeHeadingNumbers = (content) => {
  * @param {string[]} [option.ignore] - 需要忽略的文件/目录名（默认 []）
  * @param {Function} [option.transform] - 自定义修改 frontmatter 的回调（可选）
  * @param {boolean} [option.enableAiCover] - 是否启用AI封面生成（默认 true）
+ * @param {boolean} [option.enableAiSummary] - 是否启用AI摘要生成（默认 true）
  * @param {number} [option.coverConcurrency] - AI封面生成并发数（默认5）
  */
 const writeFrontmatterToFile = async (filePaths, option) => {
@@ -513,11 +586,12 @@ const writeFrontmatterToFile = async (filePaths, option) => {
     categories,
     ignore = [],
     enableAiCover = true,
+    enableAiSummary = true,
     coverConcurrency = 5
   } = option;
 
-  // 第一阶段：收集需要生成封面的任务
-  const coverTasks = [];
+  // 第一阶段：读取文章并收集需要生成摘要的任务
+  const summaryTasks = [];
   const fileDataMap = new Map();
 
   for (const filePath of filePaths) {
@@ -542,16 +616,17 @@ const writeFrontmatterToFile = async (filePaths, option) => {
         markdownContent,
         fileStat,
         fileInfo,
-        title
+        title,
+        generatedDescription: null
       });
 
-      // 如果缺少 cover 字段且启用了AI封面生成，添加到任务列表
-      if (enableAiCover && !existingFrontmatter.cover) {
-        contentSummary = existingFrontmatter.description || getFirstParagraph(markdownContent);
-        coverTasks.push({
+      if (
+        enableAiSummary &&
+        (typeof existingFrontmatter.description !== 'string' || !existingFrontmatter.description.trim())
+      ) {
+        summaryTasks.push({
           filePath,
-          title,
-          content: contentSummary
+          content: markdownContent
         });
       }
     } catch (error) {
@@ -559,13 +634,37 @@ const writeFrontmatterToFile = async (filePaths, option) => {
     }
   }
 
-  // 第二阶段：批量生成封面图（并行处理）
+  // 第二阶段：先生成文章摘要，供 frontmatter 和封面提示词复用
+  if (summaryTasks.length > 0) {
+    const summaryResults = await generateSummariesBatch(summaryTasks, coverConcurrency);
+    for (const [filePath, summary] of summaryResults) {
+      if (summary) {
+        fileDataMap.get(filePath).generatedDescription = summary;
+      }
+    }
+  }
+
+  // 第三阶段：摘要生成完成后，再收集需要生成封面的任务
+  const coverTasks = [];
+  for (const [filePath, data] of fileDataMap) {
+    if (enableAiCover && !data.existingFrontmatter.cover) {
+      coverTasks.push({
+        filePath,
+        title: data.title,
+        content: data.generatedDescription ||
+          data.existingFrontmatter.description ||
+          getFirstParagraph(data.markdownContent)
+      });
+    }
+  }
+
+  // 第四阶段：批量生成封面图（并行处理）
   let coverResults = new Map();
   if (coverTasks.length > 0) {
     coverResults = await generateCoverImagesBatch(coverTasks, coverConcurrency);
   }
 
-  // 第三阶段：写入 frontmatter（串行处理，避免文件写入冲突）
+  // 第五阶段：写入 frontmatter（串行处理，避免文件写入冲突）
   for (const [filePath, data] of fileDataMap) {
     try {
       const { fileName, existingFrontmatter, markdownContent, fileStat, fileInfo, title } = data;
@@ -611,6 +710,11 @@ const writeFrontmatterToFile = async (filePaths, option) => {
           hasChange = true;
         }
       });
+
+      if (data.generatedDescription) {
+        finalFrontmatter.description = data.generatedDescription;
+        hasChange = true;
+      }
 
       // 处理 Markdown 内容中的标题数字前缀
       const processedContent = removeHeadingNumbers(markdownContent);
@@ -798,6 +902,7 @@ async function main() {
     removeGitCached: false, // 是否移除加密文章的 Git 缓存
     enableDebugLog: false, // 是否启用调试日志
     enableAiCover: true, // 是否启用AI封面生成
+    enableAiSummary: true, // 是否启用AI摘要生成
     coverConcurrency: 5, // AI封面生成并发数（建议根据服务器性能调整）
     // 自定义转换 frontmatter（可选，根据需求修改）
     transform: (frontmatter, fileInfo) => {
@@ -834,6 +939,9 @@ module.exports = {
   inferImageExtension,
   cleanupTempImagePath,
   generateImageByAI,
+  generateSummaryByAI,
+  generateSummariesBatch,
+  writeFrontmatterToFile,
   uploadImage,
   generateCoverImage,
   generateCoverImagesBatch

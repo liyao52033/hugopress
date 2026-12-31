@@ -409,18 +409,15 @@
 }
 
 .cover-image {
-    // height:auto 让 displayed 比例 = natural 比例（过 Lighthouse）
-    // 绝对定位居中 + 容器 overflow 做视觉裁切
     position: absolute;
-    top: 50%;
-    left: 0;
+    inset: 0;
+    z-index: 1;
     display: block;
     width: 100%;
-    height: auto;
-    transform: translateY(-50%);
+    height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: transform 0.3s ease, opacity 0.3s ease;
+    transition: opacity 0.3s ease;
     opacity: 0;
     background: linear-gradient(90deg, var(--dashboard-bg) 25%, var(--dashboard-hover) 50%, var(--dashboard-bg) 75%);
     background-size: 200% 100%;
@@ -441,10 +438,6 @@
     100% {
         background-position: -200% 0;
     }
-}
-
-.article-card:hover .cover-image {
-    transform: translateY(-50%) scale(1.05);
 }
 
 .cover-placeholder {
